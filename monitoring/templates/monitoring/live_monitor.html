@@ -2,108 +2,440 @@
 
 {% block content %}
 
-<h1 class="mb-4">
-    Live Monitor
-</h1>
+<style>
+    .monitor-page {
+        color: #e8edf7;
+        padding-bottom: 35px;
+    }
 
-<div class="row">
+    .monitor-header {
+        background: linear-gradient(120deg, #111c32, #1c3153);
+        border: 1px solid #293d5e;
+        border-radius: 16px;
+        padding: 28px 30px;
+        margin-bottom: 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
 
-    <div class="col-lg-4">
+    .monitor-header h1 {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 0 0 7px;
+        color: #ffffff;
+        letter-spacing: -0.5px;
+    }
 
-        <div class="card shadow-sm">
+    .monitor-header p {
+        color: #a9b8d0;
+        margin: 0;
+        font-size: 14px;
+    }
 
-            <div class="card-header">
-                Active Watches
-            </div>
+    .monitor-label {
+        color: #8da5c8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
 
-            <div class="card-body">
+    .live-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: rgba(34, 197, 94, 0.12);
+        color: #69e39a;
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        border-radius: 30px;
+        padding: 9px 15px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.7px;
+    }
 
-                {% for watch in active_watches %}
+    .live-dot {
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+    }
 
-                    <div class="mb-3">
+    .monitor-panel {
+        background: #111c30;
+        border: 1px solid #263650;
+        border-radius: 14px;
+        height: 100%;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
 
-                        <a href="{% url 'watch-detail' watch.pk %}">
-                            {{ watch.home_team }}
-                            vs
-                            {{ watch.away_team }}
-                        </a>
+    .monitor-panel-header {
+        padding: 19px 22px;
+        border-bottom: 1px solid #263650;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
 
-                    </div>
+    .monitor-panel-header h5 {
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
 
-                {% empty %}
+    .panel-count {
+        background: #1d3558;
+        color: #8db9ff;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
 
-                    <p class="text-muted">
-                        No active watches.
-                    </p>
+    .watch-list {
+        padding: 12px;
+    }
 
-                {% endfor %}
+    .watch-card {
+        display: block;
+        text-decoration: none;
+        background: #17253c;
+        border: 1px solid #293d5b;
+        border-radius: 11px;
+        padding: 16px;
+        margin-bottom: 11px;
+        transition: all 0.2s ease;
+    }
 
-            </div>
+    .watch-card:last-child {
+        margin-bottom: 0;
+    }
 
+    .watch-card:hover {
+        background: #1c304e;
+        border-color: #4388e8;
+        transform: translateY(-2px);
+    }
+
+    .watch-sport {
+        color: #8ea6c9;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .watch-team {
+        color: #f0f4fb;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .watch-vs {
+        color: #6f87aa;
+        font-size: 11px;
+        margin: 5px 0;
+    }
+
+    .watch-footer {
+        border-top: 1px solid #2a3c57;
+        margin-top: 13px;
+        padding-top: 11px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .watch-status {
+        color: #6fe0a0;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .watch-open {
+        color: #79adff;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .snapshot-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .snapshot-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        min-width: 570px;
+    }
+
+    .snapshot-table thead th {
+        background: #17253c;
+        color: #91a6c5;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 15px 17px;
+        border-bottom: 1px solid #2a3c57;
+        white-space: nowrap;
+    }
+
+    .snapshot-table tbody td {
+        color: #dce5f3;
+        font-size: 13px;
+        padding: 16px 17px;
+        border-bottom: 1px solid #22334d;
+        vertical-align: middle;
+    }
+
+    .snapshot-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .snapshot-table tbody tr:hover {
+        background: #172941;
+    }
+
+    .snapshot-match {
+        color: #ffffff;
+        font-weight: 600;
+        min-width: 170px;
+    }
+
+    .snapshot-score {
+        color: #8db9ff;
+        font-size: 17px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .snapshot-rate {
+        color: #70dfa1;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .snapshot-time {
+        color: #91a6c5;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 38px 20px;
+        color: #8296b4;
+    }
+
+    .empty-state strong {
+        display: block;
+        color: #dce5f3;
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .empty-icon {
+        font-size: 25px;
+        margin-bottom: 12px;
+        opacity: 0.8;
+    }
+
+    .monitor-footer-note {
+        color: #7186a6;
+        font-size: 11px;
+        margin-top: 13px;
+        text-align: right;
+    }
+
+    @media (max-width: 767px) {
+        .monitor-header {
+            padding: 22px 19px;
+        }
+
+        .monitor-header h1 {
+            font-size: 23px;
+        }
+
+        .monitor-panel-header {
+            padding: 16px;
+        }
+
+        .watch-list {
+            padding: 10px;
+        }
+    }
+</style>
+
+<div class="monitor-page">
+
+    <!-- Dashboard heading -->
+    <div class="monitor-header">
+        <div>
+            <div class="monitor-label">Sports analytics platform</div>
+            <h1>Live Monitor</h1>
+            <p>Monitor active matches and track real-time scoring performance.</p>
         </div>
 
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            MONITORING DASHBOARD
+        </div>
     </div>
 
-    <div class="col-lg-8">
+    <div class="row g-4">
 
-        <div class="card shadow-sm">
+        <!-- Active matches -->
+        <div class="col-lg-4">
+            <div class="monitor-panel">
 
-            <div class="card-header">
-                Latest Snapshots
+                <div class="monitor-panel-header">
+                    <h5>Active Watches</h5>
+                    <span class="panel-count">{{ active_watches|length }} MATCHES</span>
+                </div>
+
+                <div class="watch-list">
+
+                    {% for watch in active_watches %}
+
+                        <a href="{% url 'watch-detail' watch.pk %}"
+                           class="watch-card">
+
+                            <div class="watch-sport">
+                                {{ watch.sport|default:"SPORT" }}
+                            </div>
+
+                            <div class="watch-team">
+                                {{ watch.home_team }}
+                            </div>
+
+                            <div class="watch-vs">VS</div>
+
+                            <div class="watch-team">
+                                {{ watch.away_team }}
+                            </div>
+
+                            <div class="watch-footer">
+                                <span class="watch-status">
+                                    <span class="live-dot"
+                                          style="display:inline-block; width:6px; height:6px; margin-right:5px;"></span>
+                                    ACTIVE
+                                </span>
+
+                                <span class="watch-open">View details →</span>
+                            </div>
+
+                        </a>
+
+                    {% empty %}
+
+                        <div class="empty-state">
+                            <div class="empty-icon">◎</div>
+                            <strong>No active matches</strong>
+                            There are currently no active watches.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest snapshots -->
+        <div class="col-lg-8">
+            <div class="monitor-panel">
+
+                <div class="monitor-panel-header">
+                    <h5>Latest Match Snapshots</h5>
+                    <span class="panel-count">RECENT ACTIVITY</span>
+                </div>
+
+                <div class="snapshot-table-wrapper">
+
+                    <table class="snapshot-table">
+
+                        <thead>
+                            <tr>
+                                <th>Match</th>
+                                <th>Current Points</th>
+                                <th>Scoring Rate</th>
+                                <th>Elapsed</th>
+                                <th>Recorded At</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for snapshot in latest_snapshots %}
+
+                                <tr>
+                                    <td>
+                                        <div class="snapshot-match">
+                                            {{ snapshot.watch.home_team }}
+                                            <span style="color:#7186a6;">vs</span>
+                                            {{ snapshot.watch.away_team }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="snapshot-score">
+                                            {{ snapshot.current_points }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="snapshot-rate">
+                                            {{ snapshot.actual_scoring_rate|floatformat:2 }}
+                                        </span>
+                                        <span style="color:#8296b4; font-size:11px;">pts/min</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="snapshot-time">
+                                            {{ snapshot.elapsed_seconds }} sec
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="snapshot-time">
+                                            {{ snapshot.created_at|date:"d M Y, H:i:s" }}
+                                        </span>
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="empty-state">
+                                            <div class="empty-icon">◷</div>
+                                            <strong>No snapshots available</strong>
+                                            Match snapshots will appear here when monitoring records are created.
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
             </div>
 
-            <div class="card-body">
-
-                <table class="table table-striped">
-
-                    <thead>
-
-                        <tr>
-                            <th>Match</th>
-                            <th>Current</th>
-                            <th>Projection</th>
-                            <th>Deviation</th>
-                            <th>Time</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {% for snapshot in latest_snapshots %}
-
-                        <tr>
-
-                            <td>
-                                {{ snapshot.watch.home_team }}
-                                vs
-                                {{ snapshot.watch.away_team }}
-                            </td>
-
-                            <td>
-                                {{ snapshot.current_points }}
-                            </td>
-
-                            <td>
-                                {{ snapshot.projection }}
-                            </td>
-
-                            <td>
-                                {{ snapshot.deviation }}
-                            </td>
-
-                            <td>
-                                {{ snapshot.created_at }}
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
+            <div class="monitor-footer-note">
+                Displaying the latest available match snapshots.
             </div>
 
         </div>
